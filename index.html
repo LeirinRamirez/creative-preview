@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa de creative</title>
+<style>
+:root { color: #20252c; background: #fff; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; }
+.editor { min-height: 100vh; display: grid; justify-items: center; align-content: start; background: #f7f8f9; }
+.panel { box-sizing: border-box; width: min(660px, calc(100% - 32px)); margin: 32px 0 16px; padding: clamp(20px, 5vw, 32px); background: #fff; border: 1px solid #d5dbe0; border-radius: 10px; box-shadow: 0 4px 20px #20252c0b; }
+.panel h1 { margin: 0; font-size: clamp(24px, 5vw, 32px); line-height: 1.2; }
+.hint { color: #525d67; margin: 8px 0 28px; }
+.panel label { display: block; margin: 20px 0 8px; font-size: 14px; font-weight: 650; }
+.panel select, .panel textarea { box-sizing: border-box; width: 100%; border: 1px solid #87939e; background: #fff; color: inherit; border-radius: 6px; padding: 12px; font: inherit; }
+.panel textarea { display: block; resize: vertical; min-height: 130px; font: 14px/1.5 ui-monospace, monospace; }
+.panel button { margin-top: 20px; border: 0; border-radius: 6px; padding: 12px 20px; background: #263847; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+.panel :focus-visible, .back-link:focus-visible { outline: 3px solid #527b9a; outline-offset: 3px; }
+.field-note { margin: 8px 0 0; color: #525d67; font-size: 14px; }
+.editor-guide { box-sizing: border-box; width: min(660px, calc(100% - 32px)); padding: 0 clamp(4px, 4vw, 32px) 24px; color: #525d67; font-size: 14px; }
+.editor-guide summary { color: #20252c; cursor: pointer; font-weight: 650; }
+.editor-guide ol { padding-inline-start: 20px; }
+.preview-tools { padding-block: 10px; }
+#form-error { color: #a02d2d; margin-bottom: 0; }
+#form-error:empty { display: none; }
+.publisher-header { border-bottom: 1px solid #d9dee3; background: #fff; }
+.publisher-inner { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+.masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 20px; }
+.masthead strong { font-size: 22px; }
+.back-link { color: #344e65; font-size: 14px; }
+.categories { display: flex; flex-wrap: wrap; gap: 8px 26px; padding-bottom: 14px; color: #52606c; font-size: 14px; }
+.stories { padding-block: 10px; border-top: 1px solid #e7eaed; color: #52606c; font-size: 14px; }
+.stories strong { padding-right: 12px; }
+/* The slot follows the tag's normal-flow height and adds no clipping or scroll container. */
+#halo-placement { display: flow-root; width: 100%; height: auto; overflow: visible; }
+.article-placeholder { width: min(960px, calc(100% - 40px)); margin: 32px auto 64px; }
+.article-placeholder h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); line-height: 1.1; }
+.article-placeholder p { color: #52606c; }
+.article-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 36px; margin-top: 24px; }
+.media-placeholder { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #e8ebee; color: #52606c; }
+.line { height: 12px; background: #e8ebee; border-radius: 3px; margin-block: 14px; }
+.line.short { width: 72%; }
+.text-placeholder { margin-block: 32px; }
+.related { border-top: 2px solid #d9dee3; }
+.related h2 { font-size: 18px; }
+.publisher-footer { border-top: 1px solid #d9dee3; padding: 24px; text-align: center; color: #52606c; font-size: 14px; }
+@media (max-width: 650px) {
+ .article-grid { grid-template-columns: minmax(0, 1fr); }
+ .masthead strong { font-size: 19px; }
+}
+</style>
+</head>
+<body class="editor">
+<main class="panel">
+  <h1>Vista previa de creative</h1>
+  <p class="hint">Elige un entorno y abre la prueba en otra pestaña.</p>
+  <form id="editor-form">
+    <label for="environment">Entorno de prueba</label>
+    <select id="environment">
+      <option value="publisher">Publisher de ejemplo</option>
+      <option value="clean">Vista limpia</option>
+    </select>
+    <div id="placement-field">
+      <label for="placement">Posición del placement</label>
+      <select id="placement">
+        <option value="below-header">Debajo de la cabecera</option>
+        <option value="above-header">Encima de la cabecera</option>
+      </select>
+    </div>
+    <label for="creative-tag">Creative Tag</label>
+    <textarea id="creative-tag" rows="8" required spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Pega aquí el Creative Tag completo" aria-describedby="tag-help"></textarea>
+    <p class="field-note" id="tag-help">Usa tags de confianza. La vista previa ejecuta el código pegado y puede registrar impresiones de prueba.</p>
+    <button type="submit">Abrir vista previa</button>
+    <p id="form-error" role="alert"></p>
+  </form>
+  <noscript><p>Activa JavaScript para cargar la vista previa.</p></noscript>
+</main>
+<details class="editor-guide">
+  <summary>Cómo probar un creative</summary>
+  <ol>
+    <li>Elige Publisher de ejemplo para probar el placement y el scroll, o Vista limpia para ver solo el creative.</li>
+    <li>Pega el Creative Tag completo y abre la vista previa. Puedes volver al formulario para probar otro tag.</li>
+    <li>Usa HTTP(S) para que el navegador pueda cargar los recursos del tag.</li>
+  </ol>
+</details>
+
+<template id="publisher-preview">
+  <header class="publisher-header">
+    <div class="publisher-inner masthead"><strong>Cabecera del publisher</strong><a class="back-link" href="?">Editar Creative Tag</a></div>
+    <div class="publisher-inner categories"><span>Sección 1</span><span>Sección 2</span><span>Sección 3</span><span>Sección 4</span></div>
+    <div class="stories"><div class="publisher-inner"><strong>Destacados</strong> Titular de ejemplo</div></div>
+  </header>
+  <section id="halo-placement" aria-label="Espacio publicitario"><!-- CREATIVE_TAG --></section>
+  <main class="article-placeholder">
+    <h1>Título del artículo</h1>
+    <p>Subtítulo del artículo · Autor y fecha</p>
+    <div class="article-grid">
+      <article aria-label="Contenido editorial de ejemplo">
+        <div class="media-placeholder">Imagen editorial</div>
+        <template id="paragraph">
+          <div class="text-placeholder" aria-hidden="true">
+            <div class="line"></div><div class="line"></div><div class="line"></div><div class="line short"></div>
+          </div>
+        </template>
+      </article>
+      <aside class="related">
+        <h2>Artículos relacionados</h2>
+        <div aria-hidden="true"><div class="line"></div><div class="line short"></div><div class="line"></div></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="publisher-footer">Pie de página</footer>
+</template>
+<template id="clean-preview">
+  <main id="halo-placement" aria-label="Espacio publicitario"><!-- CREATIVE_TAG --></main>
+  <div class="publisher-inner preview-tools"><a class="back-link" href="?">Editar Creative Tag</a></div>
+</template>
+
+<script>
+const storageKey = 'halo-test-preview';
+const form = document.getElementById('editor-form');
+const tagInput = document.getElementById('creative-tag');
+const environmentInput = document.getElementById('environment');
+const placementField = document.getElementById('placement-field');
+const placementInput = document.getElementById('placement');
+const formError = document.getElementById('form-error');
+const url = new URL(location.href);
+let draft;
+
+try {
+  draft = JSON.parse(sessionStorage.getItem(storageKey));
+} catch {
+  draft = null;
+}
+
+if (draft) {
+  tagInput.value = draft.tag;
+  environmentInput.value = draft.environment === 'clean' ? 'clean' : 'publisher';
+  placementInput.value = draft.placement;
+}
+
+function updatePlacementField() {
+  placementField.hidden = environmentInput.value === 'clean';
+}
+
+environmentInput.addEventListener('change', updatePlacementField);
+updatePlacementField();
+
+if (url.searchParams.has('preview')) {
+  if (draft?.tag) {
+    window.addEventListener('DOMContentLoaded', renderPreview, { once: true });
+  } else {
+    formError.textContent = 'Pega un Creative Tag para iniciar la vista previa.';
+  }
+}
+
+function renderPreview() {
+  window.opener = null;
+  const preview = document.getElementById(draft.environment === 'clean' ? 'clean-preview' : 'publisher-preview');
+  const header = preview.content.querySelector('.publisher-header');
+  if (header && draft.placement === 'above-header') {
+    header.before(preview.content.querySelector('#halo-placement'));
+  }
+
+  const paragraph = preview.content.querySelector('#paragraph');
+  if (paragraph) {
+    const article = paragraph.parentElement;
+    for (let index = 0; index < 10; index++) {
+      article.append(paragraph.content.cloneNode(true));
+    }
+    paragraph.remove();
+  }
+
+  // Parse the pasted tag as part of a fresh top-level page so script tags execute
+  // in their original order. Never accept a tag from the URL or auto-fill one.
+  const publisher = preview.innerHTML.replace('<!-- CREATIVE_TAG -->', () => draft.tag);
+  const styles = document.querySelector('style').outerHTML;
+  document.open();
+  document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Página de prueba</title>${styles}</head><body>${publisher}</body></html>`);
+  document.close();
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!tagInput.value.trim()) {
+    formError.textContent = 'Pega un Creative Tag para continuar.';
+    tagInput.focus();
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify({
+      tag: tagInput.value,
+      environment: environmentInput.value,
+      placement: placementInput.value
+    }));
+  } catch {
+    formError.textContent = 'El navegador no permite guardar el tag en esta pestaña. Abre la página por HTTP(S) e inténtalo de nuevo.';
+    return;
+  }
+
+  url.searchParams.set('preview', 'on');
+  // The new tab receives a snapshot of the draft from this tab's session storage.
+  if (!window.open(url, '_blank')) location.assign(url);
+});
+</script>
+</body>
+</html>
